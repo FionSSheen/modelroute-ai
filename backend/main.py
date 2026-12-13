@@ -7,6 +7,8 @@ from backend.providers.registry import (
     list_models
 )
 
+from backend.routing.router import route_prompt
+
 
 app = FastAPI(
     title="ModelRoute AI",
@@ -16,12 +18,18 @@ app = FastAPI(
 
 
 class PromptRequest(BaseModel):
-    prompt: str = Field(min_length=1, max_length=4000)
+
+    prompt: str = Field(
+        min_length=1,
+        max_length=4000
+    )
+
     model: str = "mock-fast"
 
     @field_validator("prompt")
     @classmethod
     def validate_prompt(cls, value):
+
         value = value.strip()
 
         if not value:
@@ -51,12 +59,34 @@ def get_models():
     return {"models": list_models()}
 
 
+@app.post("/route")
+def analyze_route(request: PromptRequest):
+
+    return route_prompt(request.prompt)
+
+
 @app.post("/generate")
 def generate(request: PromptRequest):
 
-    provider = get_provider(request.model)
+    routing = route_prompt(request.prompt)
+
+    if request.model == "auto":
+
+        selected_model = routing["selected_model"]
+        routing_mode = "automatic"
+
+    else:
+
+        selected_model = request.model
+        routing_mode = "manual"
+
+        routing["selected_model"] = selected_model
+        routing["reason"] = "Model selected manually."
+
+    provider = get_provider(selected_model)
 
     if provider is None:
+
         raise HTTPException(
             status_code=404,
             detail="Model not found"
@@ -69,10 +99,11 @@ def generate(request: PromptRequest):
         "selected_model": result.model,
         "response": result.response,
         "mode": "mock",
+        "routing_mode": routing_mode,
+        "routing": routing,
         "input_tokens": result.input_tokens,
         "output_tokens": result.output_tokens,
         "latency_ms": result.latency_ms,
         "estimated_cost": result.estimated_cost,
         "status": "success"
     }
-  
