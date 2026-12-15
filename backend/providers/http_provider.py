@@ -9,7 +9,10 @@ from backend.providers.base import (
 
 
 class ProviderError(Exception):
-    pass
+
+    def __init__(self, message, retryable=True):
+        super().__init__(message)
+        self.retryable = retryable
 
 
 class HTTPProvider(BaseProvider):
@@ -19,6 +22,7 @@ class HTTPProvider(BaseProvider):
         self.client = client
 
     def generate(self, prompt):
+
         start = time.perf_counter()
 
         try:
@@ -50,13 +54,21 @@ class HTTPProvider(BaseProvider):
             raise ProviderError("Provider timed out")
 
         except httpx.HTTPStatusError as error:
+
+            status = error.response.status_code
+
             raise ProviderError(
-                f"Provider HTTP error: "
-                f"{error.response.status_code}"
+                f"Provider HTTP error: {status}",
+                retryable=(
+                    status == 429 or 500 <= status < 600
+                )
             )
 
         except httpx.RequestError:
             raise ProviderError("Connection failed")
 
         except (KeyError, ValueError, TypeError):
-            raise ProviderError("Invalid provider response")
+            raise ProviderError(
+                "Invalid provider response",
+                retryable=False
+            )

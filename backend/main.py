@@ -11,6 +11,11 @@ from backend.providers.registry import (
 
 from backend.routing.router import route_prompt
 
+from backend.services.generation import (
+    generate_with_fallback,
+    GenerationError
+)
+
 from backend.database.db import (
     init_db,
     log_request,
@@ -114,9 +119,22 @@ def generate(request: PromptRequest):
             detail="Model not found"
         )
 
-    result = provider.generate(request.prompt)
+    try:
 
-    # Store request performance metrics
+        result, execution = generate_with_fallback(
+            request.prompt,
+            selected_model
+        )
+
+    except GenerationError as error:
+
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "message": "All available models failed",
+                "attempts": error.attempts
+            }
+        )
 
     request_id = log_request({
         "selected_model": result.model,
@@ -137,6 +155,7 @@ def generate(request: PromptRequest):
         "mode": "mock",
         "routing_mode": routing_mode,
         "routing": routing,
+        "execution": execution,
         "input_tokens": result.input_tokens,
         "output_tokens": result.output_tokens,
         "latency_ms": result.latency_ms,

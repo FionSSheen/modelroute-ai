@@ -1,0 +1,82 @@
+
+import time
+
+from backend.providers.registry import get_provider
+from backend.providers.http_provider import ProviderError
+
+
+MAX_ATTEMPTS = 2
+RETRY_DELAY = 0.2
+
+
+FALLBACK_MODELS = {
+    "mock-fast": "mock-advanced",
+    "mock-advanced": "mock-fast"
+}
+
+
+class GenerationError(Exception):
+
+    def __init__(self, attempts):
+        super().__init__("All available models failed")
+        self.attempts = attempts
+
+
+def generate_with_fallback(prompt, selected_model):
+
+    start = time.perf_counter()
+
+    models = [selected_model]
+
+    fallback_model = FALLBACK_MODELS.get(selected_model)
+
+    if fallback_model:
+        models.append(fallback_model)
+
+    attempts = []
+
+    for model in models:
+
+        provider = get_provider(model)
+
+        if provider is None:
+            continue
+
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+
+            try:
+
+                result = provider.generate(prompt)
+
+                attempts.append({
+                    "model": model,
+                    "attempt": attempt,
+                    "status": "success"
+                })
+
+                return result, {
+                    "original_model": selected_model,
+                    "fallback_used": model != selected_model,
+                    "total_attempts": len(attempts),
+                    "attempts": attempts,
+                    "total_latency_ms": round(
+                        (time.perf_counter() - start) * 1000,
+                        2
+                    )
+                }
+
+            except ProviderError as error:
+
+                attempts.append({
+                    "model": model,
+                    "attempt": attempt,
+                    "status": "failed"
+                })
+
+                if not error.retryable:
+                    break
+
+                if attempt < MAX_ATTEMPTS:
+                    time.sleep(RETRY_DELAY)
+
+    raise GenerationError(attempts)
