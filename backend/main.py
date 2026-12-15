@@ -1,5 +1,7 @@
 
-from fastapi import FastAPI, HTTPException
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator
 
 from backend.providers.registry import (
@@ -9,11 +11,28 @@ from backend.providers.registry import (
 
 from backend.routing.router import route_prompt
 
+from backend.database.db import (
+    init_db,
+    log_request,
+    get_logs,
+    get_stats,
+    get_model_stats
+)
+
+
+@asynccontextmanager
+async def lifespan(app):
+
+    init_db()
+
+    yield
+
 
 app = FastAPI(
     title="ModelRoute AI",
     description="Intelligent Multi-LLM Routing Platform",
-    version="0.1.0"
+    version="0.1.0",
+    lifespan=lifespan
 )
 
 
@@ -40,6 +59,7 @@ class PromptRequest(BaseModel):
 
 @app.get("/")
 def home():
+
     return {
         "message": "Welcome to ModelRoute AI",
         "version": "0.1.0"
@@ -48,6 +68,7 @@ def home():
 
 @app.get("/health")
 def health():
+
     return {
         "status": "healthy",
         "service": "ModelRoute AI Backend"
@@ -56,6 +77,7 @@ def health():
 
 @app.get("/models")
 def get_models():
+
     return {"models": list_models()}
 
 
@@ -94,7 +116,21 @@ def generate(request: PromptRequest):
 
     result = provider.generate(request.prompt)
 
+    # Store request performance metrics
+
+    request_id = log_request({
+        "selected_model": result.model,
+        "task_type": routing["task_type"],
+        "complexity": routing["complexity"],
+        "routing_mode": routing_mode,
+        "input_tokens": result.input_tokens,
+        "output_tokens": result.output_tokens,
+        "latency_ms": result.latency_ms,
+        "estimated_cost": result.estimated_cost
+    })
+
     return {
+        "request_id": request_id,
         "prompt": request.prompt,
         "selected_model": result.model,
         "response": result.response,
@@ -107,3 +143,23 @@ def generate(request: PromptRequest):
         "estimated_cost": result.estimated_cost,
         "status": "success"
     }
+
+
+@app.get("/logs")
+def request_logs(
+    limit: int = Query(default=20, ge=1, le=100)
+):
+
+    return {"logs": get_logs(limit)}
+
+
+@app.get("/stats")
+def statistics():
+
+    return get_stats()
+
+
+@app.get("/stats/models")
+def model_statistics():
+
+    return {"models": get_model_stats()}
