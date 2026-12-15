@@ -1,4 +1,6 @@
 
+import time
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Query
@@ -24,11 +26,21 @@ from backend.database.db import (
     get_model_stats
 )
 
+from backend.cache.cache import (
+    init_cache,
+    find_cached_response,
+    store_response,
+    record_cache_event,
+    get_cache_stats,
+    clear_cache
+)
+
 
 @asynccontextmanager
 async def lifespan(app):
 
     init_db()
+    init_cache()
 
     yield
 
@@ -49,6 +61,8 @@ class PromptRequest(BaseModel):
     )
 
     model: str = "mock-fast"
+
+    use_cache: bool = False
 
     @field_validator("prompt")
     @classmethod
@@ -95,6 +109,8 @@ def analyze_route(request: PromptRequest):
 @app.post("/generate")
 def generate(request: PromptRequest):
 
+    start = time.perf_counter()
+
     routing = route_prompt(request.prompt)
 
     if request.model == "auto":
@@ -119,47 +135,121 @@ def generate(request: PromptRequest):
             detail="Model not found"
         )
 
-    try:
+    cached = None
 
-        result, execution = generate_with_fallback(
+    if request.use_cache:
+
+        cached = find_cached_response(
             request.prompt,
-            selected_model
+            selected_model,
+            routing["task_type"]
         )
 
-    except GenerationError as error:
+    if cached:
 
-        raise HTTPException(
-            status_code=503,
-            detail={
-                "message": "All available models failed",
-                "attempts": error.attempts
-            }
+        record_cache_event(cached["cache_type"])
+
+        model = cached["model"]
+        response_text = cached["response"]
+
+        input_tokens = 0
+        output_tokens = 0
+        estimated_cost = 0.0
+
+        latency_ms = round(
+            (time.perf_counter() - start) * 1000,
+            2
         )
+
+        execution = {
+            "original_model": selected_model,
+            "fallback_used": False,
+            "total_attempts": 0,
+            "attempts": [],
+            "total_latency_ms": latency_ms
+        }
+
+        cache_info = {
+            "hit": True,
+            "type": cached["cache_type"],
+            "similarity": cached["similarity"]
+        }
+
+    else:
+
+        if request.use_cache:
+            record_cache_event("miss")
+
+        try:
+
+            result, execution = generate_with_fallback(
+                request.prompt,
+                selected_model
+            )
+
+        except GenerationError as error:
+
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "message": "All available models failed",
+                    "attempts": error.attempts
+                }
+            )
+
+        model = result.model
+        response_text = result.response
+
+        input_tokens = result.input_tokens
+        output_tokens = result.output_tokens
+        estimated_cost = result.estimated_cost
+        latency_ms = result.latency_ms
+
+        if request.use_cache:
+
+            if not execution["fallback_used"]:
+
+                store_response(
+                    request.prompt,
+                    model,
+                    response_text,
+                    routing["task_type"]
+                )
+
+        cache_info = {
+            "hit": False,
+            "type": (
+                "miss" if request.use_cache
+                else "disabled"
+            ),
+            "similarity": None
+        }
 
     request_id = log_request({
-        "selected_model": result.model,
+        "selected_model": model,
         "task_type": routing["task_type"],
         "complexity": routing["complexity"],
         "routing_mode": routing_mode,
-        "input_tokens": result.input_tokens,
-        "output_tokens": result.output_tokens,
-        "latency_ms": result.latency_ms,
-        "estimated_cost": result.estimated_cost
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "latency_ms": latency_ms,
+        "estimated_cost": estimated_cost
     })
 
     return {
         "request_id": request_id,
         "prompt": request.prompt,
-        "selected_model": result.model,
-        "response": result.response,
+        "selected_model": model,
+        "response": response_text,
         "mode": "mock",
         "routing_mode": routing_mode,
         "routing": routing,
         "execution": execution,
-        "input_tokens": result.input_tokens,
-        "output_tokens": result.output_tokens,
-        "latency_ms": result.latency_ms,
-        "estimated_cost": result.estimated_cost,
+        "cache": cache_info,
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "latency_ms": latency_ms,
+        "estimated_cost": estimated_cost,
         "status": "success"
     }
 
@@ -182,3 +272,19 @@ def statistics():
 def model_statistics():
 
     return {"models": get_model_stats()}
+
+
+@app.get("/cache/stats")
+def cache_statistics():
+
+    return get_cache_stats()
+
+
+@app.delete("/cache")
+def delete_cache():
+
+    clear_cache()
+
+    return {
+        "message": "Cache cleared successfully"
+    }

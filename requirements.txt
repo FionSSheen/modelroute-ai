@@ -4,3 +4,4 @@ streamlit
 httpx
 pytest
 python-dotenv
+scikit-learn

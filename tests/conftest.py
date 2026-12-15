@@ -1,6 +1,8 @@
+
 import pytest
 
 from backend.database.db import init_db
+from backend.cache.cache import init_cache
 
 
 @pytest.fixture(autouse=True)
@@ -14,3 +16,4 @@ def isolated_database(tmp_path, monkeypatch):
     )
 
     init_db()
+    init_cache()
