@@ -35,6 +35,14 @@ from backend.cache.cache import (
     clear_cache
 )
 
+from backend.analytics.metrics import (
+    get_overview,
+    get_model_comparison,
+    get_task_distribution,
+    get_cost_analysis,
+    get_cache_efficiency
+)
+
 
 @asynccontextmanager
 async def lifespan(app):
@@ -288,3 +296,33 @@ def delete_cache():
     return {
         "message": "Cache cleared successfully"
     }
+
+
+@app.get("/analytics/overview")
+def analytics_overview():
+
+    return get_overview()
+
+
+@app.get("/analytics/models")
+def analytics_models():
+
+    return get_model_comparison()
+
+
+@app.get("/analytics/tasks")
+def analytics_tasks():
+
+    return get_task_distribution()
+
+
+@app.get("/analytics/cost")
+def analytics_cost():
+
+    return get_cost_analysis()
+
+
+@app.get("/analytics/cache")
+def analytics_cache():
+
+    return get_cache_efficiency()
