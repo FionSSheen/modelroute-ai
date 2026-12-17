@@ -227,3 +227,6 @@ data/
 *.db-journal
 *.db-wal
 *.db-shm
+# Additional API key protection
+.env.*
+!.env.example

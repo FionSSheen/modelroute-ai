@@ -4,6 +4,11 @@ import time
 from backend.providers.registry import get_provider
 from backend.providers.http_provider import ProviderError
 
+from backend.live_config import (
+    GROQ_FAST_MODEL,
+    GROQ_ADVANCED_MODEL
+)
+
 
 MAX_ATTEMPTS = 2
 RETRY_DELAY = 0.2
@@ -11,14 +16,18 @@ RETRY_DELAY = 0.2
 
 FALLBACK_MODELS = {
     "mock-fast": "mock-advanced",
-    "mock-advanced": "mock-fast"
+    "mock-advanced": "mock-fast",
+    GROQ_FAST_MODEL: GROQ_ADVANCED_MODEL,
+    GROQ_ADVANCED_MODEL: GROQ_FAST_MODEL
 }
 
 
 class GenerationError(Exception):
 
     def __init__(self, attempts):
+
         super().__init__("All available models failed")
+
         self.attempts = attempts
 
 
@@ -30,7 +39,8 @@ def generate_with_fallback(prompt, selected_model):
 
     fallback_model = FALLBACK_MODELS.get(selected_model)
 
-    if fallback_model:
+    if fallback_model and fallback_model != selected_model:
+
         models.append(fallback_model)
 
     attempts = []
@@ -40,6 +50,7 @@ def generate_with_fallback(prompt, selected_model):
         provider = get_provider(model)
 
         if provider is None:
+
             continue
 
         for attempt in range(1, MAX_ATTEMPTS + 1):
@@ -74,9 +85,11 @@ def generate_with_fallback(prompt, selected_model):
                 })
 
                 if not error.retryable:
+
                     break
 
                 if attempt < MAX_ATTEMPTS:
+
                     time.sleep(RETRY_DELAY)
 
     raise GenerationError(attempts)

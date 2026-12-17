@@ -8,8 +8,11 @@ from pydantic import BaseModel, Field, field_validator
 
 from backend.providers.registry import (
     get_provider,
-    list_models
+    list_models,
+    get_model_mode
 )
+
+from backend.live_config import get_live_status
 
 from backend.routing.router import route_prompt
 
@@ -79,6 +82,7 @@ class PromptRequest(BaseModel):
         value = value.strip()
 
         if not value:
+
             raise ValueError("Prompt cannot be empty")
 
         return value
@@ -108,6 +112,12 @@ def get_models():
     return {"models": list_models()}
 
 
+@app.get("/live/status")
+def live_status():
+
+    return get_live_status()
+
+
 @app.post("/route")
 def analyze_route(request: PromptRequest):
 
@@ -124,14 +134,17 @@ def generate(request: PromptRequest):
     if request.model == "auto":
 
         selected_model = routing["selected_model"]
+
         routing_mode = "automatic"
 
     else:
 
         selected_model = request.model
+
         routing_mode = "manual"
 
         routing["selected_model"] = selected_model
+
         routing["reason"] = "Model selected manually."
 
     provider = get_provider(selected_model)
@@ -153,11 +166,16 @@ def generate(request: PromptRequest):
             routing["task_type"]
         )
 
+        if cached and cached["model"] != selected_model:
+
+            cached = None
+
     if cached:
 
         record_cache_event(cached["cache_type"])
 
         model = cached["model"]
+
         response_text = cached["response"]
 
         input_tokens = 0
@@ -186,6 +204,7 @@ def generate(request: PromptRequest):
     else:
 
         if request.use_cache:
+
             record_cache_event("miss")
 
         try:
@@ -206,11 +225,15 @@ def generate(request: PromptRequest):
             )
 
         model = result.model
+
         response_text = result.response
 
         input_tokens = result.input_tokens
+
         output_tokens = result.output_tokens
+
         estimated_cost = result.estimated_cost
+
         latency_ms = result.latency_ms
 
         if request.use_cache:
@@ -249,7 +272,7 @@ def generate(request: PromptRequest):
         "prompt": request.prompt,
         "selected_model": model,
         "response": response_text,
-        "mode": "mock",
+        "mode": get_model_mode(model),
         "routing_mode": routing_mode,
         "routing": routing,
         "execution": execution,
