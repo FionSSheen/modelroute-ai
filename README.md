@@ -1,158 +1,81 @@
-# modelroute-ai
-Intelligent multi-LLM gateway for task-aware model routing, cost optimization, caching, reliability and performance benchmarking.
-## Day 12 — Hosted AI Model Integration
+# ModelRoute AI
 
-ModelRoute AI supports an optional hosted AI provider integration alongside its existing mock providers.
+A Python gateway that chooses between two model tiers, explains its choice and records the outcome. Run the complete demo without a provider account. Offline providers echo prompts with simulated delays. Hosted generation requires separate setup.
 
-### Hosted Models
+## Run in GitHub Codespaces
 
-| Model | Provider | Intended Purpose |
-|---|---|---|
-| GPT-OSS 20B | GroqCloud | Simple tasks and faster responses |
-| GPT-OSS 120B | GroqCloud | Complex tasks and advanced reasoning |
-
-### Implemented Features
-
-- GroqCloud API provider adapter
-- Secure environment-based API key configuration
-- Optional live model activation
-- Automatic model routing based on task complexity
-- Manual model selection
-- Provider error handling
-- Retry and fallback mechanisms
-- Mock-mode compatibility
-- Token and estimated cost tracking
-- Cache integration
-- Live configuration status endpoint
-- Automated provider and integration tests
-
-### Security and Cost Control
-
-- API credentials are excluded from version control.
-- The `.env.example` file provides a configuration template without secrets.
-- Hosted model generation is disabled by default.
-- Mock mode operates without external API requests.
-- Hosted API usage must remain within applicable free-tier limits.
-
-### Testing Status
-
-The project has passed 91 automated tests, including simulated hosted-provider integration tests.
-
-Actual hosted model generation and live performance benchmarking remain pending.
-
-### Development Status
-
-Day 12 implementation completed in mock and simulated-provider testing modes. Live API validation is pending.
-
-## Day 13 - Offline Benchmarking and Evaluation
-
-### Implemented Features
-
-- Reproducible offline benchmarking engine
-- Five routing policy comparisons
-- Held-out prompt evaluation
-- Latency and token usage measurement
-- Task and complexity classification diagnostics
-- Exact and semantic cache evaluation
-- Automated CSV and Markdown report generation
-- Isolated temporary benchmark database
-
-### Benchmark Results
-
-- Held-out prompts: 54
-- Routing policies evaluated: 5
-- Routing benchmark requests: 270
-- Task classification agreement: 59.26%
-- Complexity classification agreement: 37.04%
-- Automatic routing target agreement: 50%
-- Automatic routing average latency: 138.23 ms
-- Profile-based average latency: 112.21 ms
-- Routing benchmark failures: 0
-- Exact cache repeat hit rate: 100%
-- Observed changed-meaning cache hits: 0
-
-### Testing
-
-106 automated tests passed with one dependency warning.
-
-### Limitations
-
-All benchmark results were obtained using mock models.
-Real model response quality, hosted API latency and
-actual cost savings have not yet been validated.
-
-### Future Improvements
-
-- Improve mathematics and reasoning classification
-- Improve prompt complexity estimation
-- Optimize automatic model selection
-- Improve semantic cache accuracy
-- Evaluate improvements using fresh held-out prompts
-
-## Day 14 - Intelligent Routing Optimization
-
-The routing engine was enhanced using regular-expression
-task classification, weighted complexity scoring and
-requirement-aware model selection.
-
-### Improvements
-
-- Expanded task classification patterns.
-- Improved mathematics and reasoning detection.
-- Weighted prompt complexity analysis.
-- Requirement-aware fast and advanced model selection.
-- Preserved mock and hosted provider compatibility.
-- Added 30 intelligent routing regression tests.
-- Created a balanced 54-prompt evaluation dataset.
-- Implemented reproducible baseline comparison.
-
-### Comparative Benchmark Results
-
-Both router versions were evaluated using the same
-54 fresh prompts in offline mock mode.
-
-| Metric | Day 13 | Day 14 |
-|---|---:|---:|
-| Task agreement | 64.81% | 75.93% |
-| Complexity agreement | 33.33% | 57.41% |
-| Model selection agreement | 53.70% | 77.78% |
-| Advanced model usage | 20.37% | 18.52% |
-| Mean routing latency | 0.0122 ms | 0.2698 ms |
-| Automated tests passed | 106 | 136 |
-
-### Development Dataset Results
-
-- Task classification agreement: 100%
-- Complexity agreement: 73.61%
-- Model selection agreement: 88.89%
-
-### Reproduce the Benchmark
-
-Run from the project root:
+Use Python 3.12 on Linux. Extract the ZIP into a fresh folder. In the terminal, enter the folder containing this README and run
 
 ```bash
-python -m benchmarks.day14.compare
+bash start.sh
 ```
 
-The original router is preserved using the Git tag
-`day13-baseline`.
+The script creates a local .venv if needed, installs pinned packages, forces mock mode, and starts FastAPI and Streamlit. The first install needs internet. In the Ports panel open **8501** and keep both ports private. The API docs are on port 8000 at /docs. Stop both services with Ctrl+C. If a port is occupied, stop the previous servers first.
 
-### Run Automated Tests
+## Two-minute demo
+
+1. Open AI Playground and choose Automatic with balanced routing.
+2. Enter “What is RAM?” and preview the route. Expect mock-fast without a generation.
+3. Replace it with “Design a distributed AI architecture” and preview again. Expect mock-advanced.
+4. Enable caching, press Generate Response twice and inspect Execution Details. The second call should have zero attempts.
+5. Open Cache Analytics, Request History and Model Comparison. Generate a simple prompt as well to compare both tiers.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A[Streamlit or API client] --> B[FastAPI validation]
+  B --> C[Task and complexity rules]
+  C --> D{Preview only?}
+  D -->|Yes| E[Route explanation]
+  D -->|No| F{Cache hit?}
+  F -->|No| G[Mock or Groq provider]
+  G -->|Failure| H[Retry or alternate tier]
+  H -->|Success| I[Log metrics]
+  G -->|Success| I
+  F -->|Yes| I
+  I --> J[SQLite analytics]
+  I --> K[Response]
+```
+
+## API example
+
+```bash
+curl -X POST http://127.0.0.1:8000/generate \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"auto","prompt":"Explain recursion","policy":"balanced","use_cache":false,"allow_fallback":true}'
+```
+
+Send the same body to POST /route for a preview. Always pass model explicitly. For backwards compatibility, /generate defaults to mock-fast while /route defaults to auto. Policies fast and advanced override balanced selection when model is auto. Manual IDs from GET /models override policy. Disable fallback to keep calls on the chosen tier. A retryable error can still trigger one retry per tier. A failed request returns 503 after exhausting attempts. GET /logs and analytics summarize successful requests only. Execution latency includes retries and fallback.
+
+## Optional hosted validation
+
+Keep the demo offline for a zero-spend workflow. Live calls send prompts to Groq and may incur charges. Confirm access, quota and model IDs in your account first. The names in .env.example are inherited defaults. Keep credentials private.
+
+1. Stop the demo and copy .env.example to .env only if you do not already have one. Set ENABLE_LIVE_MODELS=true and provide GROQ_API_KEY privately. Use distinct accessible model IDs.
+2. Optionally set both input and output USD rates per million tokens for each tier. Unpriced calls contribute zero to totals. Estimates omit fees and failed attempts.
+3. Run `.venv/bin/python live_check.py --send` to request one short reply per model, stopping on failure. Without --send this sends nothing.
+4. Run `.venv/bin/python main.py` for the configured app. Check the hosted warning in the playground. The /live/status flag only indicates configuration. It cannot confirm account access.
+
+## Privacy and deployment
+
+This is a private single-user demo. Optional MODELROUTE_API_KEY protects API routes except /health using X-API-Key. The launcher passes it to the dashboard server. Anyone with dashboard access can use the gateway. Keep the dashboard private. Cache is off by default. Enabling it stores prompts and answers in SQLite with a one-hour reuse window. Expired rows are removed on lookup or statistics access. DELETE /cache clears entries and cache counters. Request history stores metadata. Do not commit .env, database files or credentials.
+
+For a local container demo run `docker compose up --build`. The compose file binds the UI to 127.0.0.1:8501 and stores SQLite data in a named volume. Stop with `docker compose down`. Before public hosting add user authentication, per-user storage isolation, HTTPS, usage limits and monitoring.
+
+## Verification
+
+After setup, activate the environment with `source .venv/bin/activate` and run
 
 ```bash
 python -m pytest -q
+python dashboard_check.py
+python -m benchmarks.day14.compare
+python -m benchmarks.day13 check
+python -m benchmarks.day13 run
 ```
 
-Current result: 136 passed.
+The last command performs the longer five-policy offline experiment. The Day 14 comparison uses frozen per-row predictions from the uploaded source and verifies dataset hashes. It works without Git tags. See RESULTS.md and INTERVIEW.md. The GitHub Actions workflow repeats checks and builds the container on push or pull request once installed in a repository.
 
-### Limitations
-
-- Evaluation labels represent manually assigned preferences.
-- Development-set results are higher than fresh-set results.
-- Mathematics and reasoning classification need improvement.
-- Advanced model selection remains too conservative.
-- The proposed accuracy targets were not fully achieved.
-- The evaluation dataset and routing rules share an author.
-- Routing latency excludes model generation and network time.
-- Real model quality and cost savings are not yet validated.
-- Live API validation remains pending.
+## Quota update (supersedes earlier hosted instructions)
+Read QUOTA.md first. Hosted retries and fallback are disabled. Use bash automate.sh for offline verification. The local cap covers this database only. Historical benchmark folders are excluded from this source export.

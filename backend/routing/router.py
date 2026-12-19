@@ -15,6 +15,7 @@ from backend.live_config import (
 
 
 ADVANCED_REQUIREMENTS = [
+    r"\b(?:preserv\w*|conflicting|trade[- ]offs?|idioms?|thread-safe|multi-step)\b",
     r"\bdebug\b",
     r"\bprove\b",
     r"\bderive\b",

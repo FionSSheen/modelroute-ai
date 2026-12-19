@@ -230,3 +230,7 @@ data/
 # Additional API key protection
 .env.*
 !.env.example
+*.zip
+*.sqlite*
+
+modelroute-report-*/

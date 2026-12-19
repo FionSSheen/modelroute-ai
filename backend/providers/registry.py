@@ -38,6 +38,17 @@ groq_client = None
 
 
 if live_models_available():
+    from backend.pricing import rates
+
+    if not GROQ_BASE_URL.startswith("https://"):
+        raise ValueError("Hosted API requires HTTPS")
+    if GROQ_FAST_MODEL == GROQ_ADVANCED_MODEL or GROQ_MAX_TOKENS <= 0:
+        raise ValueError("Set distinct hosted models and a positive token limit")
+    for model in (GROQ_FAST_MODEL, GROQ_ADVANCED_MODEL):
+        if not model.strip() or model in {*PROVIDERS, "auto"}:
+            raise ValueError("Invalid hosted model name")
+        rates(model)  # Validate optional pricing before sending any requests.
+
 
     groq_client = httpx.Client(
         base_url=GROQ_BASE_URL,
@@ -102,3 +113,9 @@ def live_routing_available():
         and GROQ_FAST_MODEL in PROVIDERS
         and GROQ_ADVANCED_MODEL in PROVIDERS
     )
+
+
+if live_models_available():
+    from backend.budget import Metered
+    for model_id in (GROQ_FAST_MODEL, GROQ_ADVANCED_MODEL):
+        PROVIDERS[model_id] = Metered(PROVIDERS[model_id])

@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
 
 from frontend.api_client import (
     APIError,
+    api_request,
     check_health,
     get_models,
     generate_response,
@@ -96,7 +97,7 @@ def show_bar(data, x, y, title):
 
     st.plotly_chart(
         fig,
-        use_container_width=True
+        width="stretch"
     )
 
 
@@ -124,13 +125,14 @@ def show_pie(distribution, title):
 
     st.plotly_chart(
         fig,
-        use_container_width=True
+        width="stretch"
     )
 
 
 def overview_page():
 
     st.title("Performance Overview")
+    st.caption("Cost estimates exclude any model without configured pricing.")
 
     st.caption(
         "Monitor the overall performance "
@@ -328,6 +330,21 @@ def playground_page():
             "Automatic routing is still available."
         )
 
+    live = any(item.get("type") == "live" for item in model_data["models"])
+    if live:
+        try:
+            budget = api_request("GET", "/budget")
+        except APIError as error:
+            show_error(error)
+            return
+        st.caption(f"Local 24h budget at page load · {budget['remaining']} of {budget['limit']} calls left · "
+                   f"{budget['known_tokens']} reported tokens · {budget['unreported']} calls without usage")
+        if budget["remaining"] <= 1:
+            st.warning("Local budget nearly or fully used. Preview routes for free.")
+        st.info("Hosted calls use provider quota. Wait 12 seconds between calls. Hosted retries and fallback are disabled.")
+    else:
+        st.info("Offline demo · Mock models simulate timing and echo your prompt.")
+
     with st.form("generation_form"):
 
         selected_model = st.selectbox(
@@ -348,14 +365,30 @@ def playground_page():
 
         use_cache = st.checkbox(
             "Enable response caching",
-            value=True
+            value=False,
+            help="Stores prompts and replies in SQLite for reuse for up to one hour."
         )
+        policy = st.selectbox("Automatic routing preference", ["balanced", "fast", "advanced"],
+                              help="Manual selection overrides this setting.")
+        fallback = st.checkbox("Allow mock tier fallback", value=True)
+        preview = st.form_submit_button("Preview route without generation")
 
         submitted = st.form_submit_button(
             "Generate Response",
             type="primary",
-            use_container_width=True
+            width="stretch"
         )
+
+    if preview:
+        st.session_state.pop("generation_result", None)
+        try:
+            route = api_request("POST", "/route", json=dict(prompt=prompt, model=selected_model, policy=policy))
+            st.subheader(route["selected_model"])
+            st.write(route["reason"])
+            st.caption(f'{route["task_type"]} · {route["complexity"]} · {route["word_count"]} words')
+        except APIError as error:
+            show_error(error)
+        return
 
     if submitted:
 
@@ -378,7 +411,7 @@ def playground_page():
                     result = generate_response(
                         prompt.strip(),
                         selected_model,
-                        use_cache
+                        use_cache, policy=policy, allow_fallback=fallback
                     )
 
                 st.session_state[
@@ -407,21 +440,31 @@ def playground_page():
             "This response is from a mock AI model."
         )
 
-    st.markdown(
-        result.get("response", "No response returned.")
-    )
+    if result.get("mode") == "live" and not result.get("pricing_configured"):
+        st.warning("No price configured. The zero estimate excludes hosted charges.")
+
+    if result.get("truncated"):
+        st.warning("Output limit reached. This answer may be incomplete and was not cached.")
+    import re
+    answer = result.get("response", "No response returned.")
+    # Prevent embedded Markdown images from triggering remote requests.
+    st.markdown(re.sub(r"!(?=\[)", r"\!", answer))
+    st.caption("Served by")
+    st.code(result["selected_model"], language=None)
 
     routing = result.get("routing", {})
     execution = result.get("execution", {})
     cache = result.get("cache", {})
 
+    if result["execution"]["fallback_used"]:
+        st.warning("The preferred model failed. A fallback served this request.")
     st.subheader("Request Performance")
 
     c1, c2, c3, c4 = st.columns(4)
 
     c1.metric(
         "Selected Model",
-        result.get("selected_model", "Unknown")
+        result.get("selected_model", "Unknown").split("/")[-1].replace("gpt-oss-", "")
     )
 
     c2.metric(
@@ -585,7 +628,7 @@ def models_page():
 
     st.dataframe(
         df,
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -673,7 +716,7 @@ def cache_page():
 
     st.dataframe(
         pd.DataFrame([data]),
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -739,7 +782,7 @@ def cost_page():
 
     st.info(
         "Mock model costs and token counts are "
-        "simulated. These values are not billing records."
+        "simulated. Unpriced live models contribute zero. Check provider billing separately."
     )
 
 
@@ -781,7 +824,7 @@ def history_page():
 
     st.dataframe(
         df,
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -842,7 +885,7 @@ with st.sidebar:
 
     st.button(
         "Refresh Dashboard",
-        use_container_width=True
+        width="stretch"
     )
 
     st.caption("ModelRoute AI v0.1.0")

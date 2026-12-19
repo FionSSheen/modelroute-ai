@@ -31,7 +31,7 @@ class GenerationError(Exception):
         self.attempts = attempts
 
 
-def generate_with_fallback(prompt, selected_model):
+def generate_with_fallback(prompt, selected_model, allow_fallback=True):
 
     start = time.perf_counter()
 
@@ -39,7 +39,7 @@ def generate_with_fallback(prompt, selected_model):
 
     fallback_model = FALLBACK_MODELS.get(selected_model)
 
-    if fallback_model and fallback_model != selected_model:
+    if allow_fallback and fallback_model and fallback_model != selected_model:
 
         models.append(fallback_model)
 
@@ -77,6 +77,10 @@ def generate_with_fallback(prompt, selected_model):
                 }
 
             except ProviderError as error:
+                from backend.budget import BudgetError
+                if isinstance(error, BudgetError):
+                    attempts.append(dict(model=model, attempt=attempt, status="stopped", reason=str(error)))
+                    raise GenerationError(attempts) from error
 
                 attempts.append({
                     "model": model,

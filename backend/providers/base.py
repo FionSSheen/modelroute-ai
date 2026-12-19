@@ -11,6 +11,7 @@ class ProviderResponse:
     output_tokens: int
     latency_ms: float
     estimated_cost: float
+    truncated: bool = False
 
 
 class BaseProvider(ABC):

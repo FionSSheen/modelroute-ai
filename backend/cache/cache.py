@@ -46,6 +46,14 @@ def record_cache_event(event_type):
         """, (event_type,))
 
 
+def same_terms(left, right):
+    # TF-IDF discards order, punctuation and single digits. Only allow
+    # whitespace and terminal sentence punctuation changes in general prose.
+    def canonical(text):
+        return " ".join(text.split()).rstrip("?.!")
+    return canonical(left) == canonical(right)
+
+
 def find_cached_response(prompt, model, task_type):
 
     expiry = time.time() - CACHE_TTL
@@ -87,6 +95,7 @@ def find_cached_response(prompt, model, task_type):
             MAX_CANDIDATES
         )).fetchall()
 
+    rows = [row for row in rows if same_terms(prompt, row["prompt"])]
     if not rows:
         return None
 

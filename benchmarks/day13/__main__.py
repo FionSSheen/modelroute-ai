@@ -17,6 +17,7 @@ def protect(work):
     """Install process-only guards before importing the backend. Exit removes them."""
     os.chdir(work)
     os.environ["ENABLE_LIVE_MODELS"] = "false"
+    os.environ["MODELROUTE_API_KEY"] = ""
     os.environ["PYTHON_DOTENV_DISABLED"] = "1"
     os.environ["MODELROUTE_DB_PATH"] = str(work / "bench.db")
     # Leave the caller's terminal and .env untouched. Never read or print keys.

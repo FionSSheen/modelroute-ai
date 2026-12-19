@@ -16,6 +16,9 @@ class APIError(Exception):
 def api_request(method, endpoint, **kwargs):
 
     url = BASE_URL + endpoint
+    key = os.getenv("MODELROUTE_API_KEY", "").strip()
+    if key:
+        kwargs.update(headers={"X-API-Key": key}, allow_redirects=False)
 
     try:
 
@@ -79,7 +82,7 @@ def get_models():
     return api_request("GET", "/models")
 
 
-def generate_response(prompt, model="auto", use_cache=True):
+def generate_response(prompt, model="auto", use_cache=True, **options):
 
     return api_request(
         "POST",
@@ -87,7 +90,7 @@ def generate_response(prompt, model="auto", use_cache=True):
         json={
             "prompt": prompt,
             "model": model,
-            "use_cache": use_cache
+            "use_cache": use_cache, **options
         }
     )
 
