@@ -1,0 +1,73 @@
+id,prompt,task_type,complexity,target_model,reference
+T001,What does CPU stand for?,general,simple,mock-fast,Central processing unit.
+T002,Name the largest ocean on Earth.,general,simple,mock-fast,Pacific Ocean.
+T003,What is the role of a web browser in one sentence?,general,simple,mock-fast,It retrieves and displays web content and lets people interact with it.
+T004,Which planet is known as the Red Planet?,general,simple,mock-fast,Mars.
+T005,"In two sentences, explain why we see lightning before we hear thunder.",general,medium,mock-fast,"Light travels much faster than sound, so the flash reaches us first."
+T006,Explain what a file extension is and give two examples.,general,medium,mock-fast,A suffix often indicates a file type. Examples include .csv and .png.
+T007,Compare primary and secondary data sources and give a research example of each.,general,medium,mock-advanced,"Primary data is collected firsthand, such as interviews. Secondary data is reused, such as published survey tables."
+T008,Describe evaporation and condensation with one everyday example each.,general,medium,mock-fast,Water becomes vapour when laundry dries. Vapour becomes liquid on a cold glass.
+T009,"Explain how a sound travels from a vibrating guitar string to a listener. Include the medium, the eardrum, and what determines the pitch.",general,complex,mock-advanced,The string creates pressure waves in air that vibrate the eardrum. Frequency largely determines pitch.
+T010,Describe the water cycle for a class. Connect four stages and explain how removing vegetation changes runoff.,general,complex,mock-advanced,"Evaporation, condensation, precipitation and collection are linked. Less interception and infiltration can increase runoff."
+T011,"Give a short account of how a book reaches readers from a writer. Separate editing, production and distribution and name a bottleneck in each.",general,complex,mock-advanced,"Editing needs revisions, production needs layout and printing, distribution needs inventory and delivery. Give a plausible constraint for each."
+T012,"Explain photosynthesis using the inputs, energy source and outputs. Correct the misconception that a plant obtains most of its dry mass from soil.",general,complex,mock-advanced,Light powers conversion of carbon dioxide and water to sugars and oxygen. Most dry mass comes from carbon fixed from air.
+T013,Write a Python expression to get the length of a list called items.,coding,simple,mock-fast,len(items)
+T014,"In SQL, select every column from a table named books.",coding,simple,mock-fast,SELECT * FROM books
+T015,Which Python keyword defines a function?,coding,simple,mock-fast,def
+T016,What does the JavaScript expression 5 === '5' return?,coding,simple,mock-fast,false
+T017,Write a Python function that returns the even numbers in a list without changing their order.,coding,medium,mock-fast,Return [n for n in values if n % 2 == 0].
+T018,"Write SQL to count employees per department in employees(department, name).",coding,medium,mock-fast,"SELECT department, COUNT(*) FROM employees GROUP BY department"
+T019,"Debug this Python pattern. Two calls to def add(x, bag=[]): bag.append(x) unexpectedly share state. Show a fix and explain why it works.",coding,medium,mock-advanced,Defaults are evaluated once. Use bag=None and create a fresh list inside when bag is None.
+T020,A JavaScript map callback uses x => { x * 2 } and returns undefined values. Explain why and show two corrections.,coding,medium,mock-advanced,A block needs an explicit return. Use x => x * 2 or x => { return x * 2 }.
+T021,Implement a Python least recently used cache with get and put in expected constant time. Explain how you evict an entry and handle capacity zero.,coding,complex,mock-advanced,Use OrderedDict or a map and linked list. Move hits to the recent end. Evict the oldest on overflow. Zero capacity stores nothing.
+T022,"Write a Python function that merges overlapping closed intervals. Handle empty input, touching endpoints and unsorted input. State its time complexity.",coding,complex,mock-advanced,"Sort by start, merge when next start is at most the current end and take the maximum end. Empty returns an empty list. O(n log n)."
+T023,Design a SQL query to return the two highest distinct salaries per team with ties. Explain how one team with only one salary is handled.,coding,complex,mock-advanced,"Use DENSE_RANK partitioned by team and ordered by salary descending, filter ranks at most two. All tied rows of the one rank remain."
+T024,Implement breadth first search in Python to find the shortest path in an unweighted graph. Explain how to handle cycles and unreachable nodes.,coding,complex,mock-advanced,"Use a FIFO queue, mark on enqueue, store parents to reconstruct. Return an empty path or None if unreachable. O(V+E)."
+T025,Calculate 17 + 29. Give only the number.,mathematics,simple,mock-fast,46
+T026,What is 9 times 8?,mathematics,simple,mock-fast,72
+T027,Find the square root of 144.,mathematics,simple,mock-fast,12
+T028,Calculate 15 percent of 200.,mathematics,simple,mock-fast,30
+T029,Solve 3x + 7 = 31 and give x.,mathematics,medium,mock-fast,8
+T030,"Find the average of 11, 15, 19 and 27.",mathematics,medium,mock-fast,18
+T031,A train covers 150 km in 2.5 hours. Calculate its average speed in km/h.,mathematics,medium,mock-fast,60 km/h
+T032,A bag holds 3 red and 2 blue balls. Calculate the probability of two red draws without replacement. Show the steps.,mathematics,medium,mock-advanced,3/5 multiplied by 2/4 equals 3/10.
+T033,A tank fills in 6 hours from one pipe and 4 hours from another. A drain empties it in 12 hours. Calculate the time to fill an empty tank with all three open. Show the rates.,mathematics,complex,mock-advanced,"1/6 + 1/4 - 1/12 = 1/3 tank per hour, so 3 hours."
+T034,A rectangle has perimeter 40 cm. Derive the largest possible area and the dimensions that achieve it.,mathematics,complex,mock-advanced,Sides x and 20-x give area 100-(x-10)^2. Maximum 100 square centimetres at 10 by 10 cm.
+T035,Prove that the sum of the first n odd positive numbers is n squared using induction. Show the base case and the induction step.,mathematics,complex,mock-advanced,One is 1 squared. Add 2n+1 to n squared to obtain (n+1) squared.
+T036,A class of 40 students has 23 who play chess and 19 who play badminton. Seven play neither. Calculate the number who play both and the number who play only chess.,mathematics,complex,mock-advanced,Union 33. Intersection 23+19-33=9. Only chess 14.
+T037,Summarize in one sentence. The library is closed on Monday. It opens again on Tuesday.,summarization,simple,mock-fast,The library reopens Tuesday after closing Monday.
+T038,Give a short summary of this note. Rain delayed practice. Training starts at five instead of four.,summarization,simple,mock-fast,Rain moved practice from four to five.
+T039,Summarize in five words or fewer. The film club has chosen a documentary for its next screening.,summarization,simple,mock-fast,Film club chooses documentary.
+T040,Condense the message into a headline. The college opened a new reading room today.,summarization,simple,mock-fast,College opens new reading room.
+T041,"Summarize in one sentence, keeping the numbers. The lab received 24 computers. Sixteen are ready. The other eight need monitors.",summarization,medium,mock-fast,"Of 24 new computers, 16 are ready and 8 need monitors."
+T042,Give a two-bullet summary. The festival date stays the same. The music stage moves indoors due to rain. Outdoor stalls will close early. Include both changes and the reason.,summarization,medium,mock-advanced,Music moves indoors because of rain. Outdoor stalls close early. The date stays fixed.
+T043,"Write a short summary of the notice. Volunteers should arrive at nine, collect badges at reception and meet the coordinator in Hall B.",summarization,medium,mock-fast,"Arrive at nine, collect a badge at reception and meet the coordinator in Hall B."
+T044,Summarize the disagreement in one balanced sentence. Designers want larger photos for clarity. Developers say larger files slow the page. Both support a trial.,summarization,medium,mock-advanced,"Designers favour clearer images, developers worry about speed, and both support testing."
+T045,Summarize this project update in three bullets for a manager. Preserve the owner of each task and distinguish completed work from risks. Dev finished the design. Jo is testing a sample. A shortage of parts could delay Lee's assembly. The deadline is unchanged.,summarization,complex,mock-advanced,Dev completed design. Jo is testing. Lee faces a possible parts delay in assembly. The deadline is unchanged.
+T046,Summarize these findings in at most 30 words. Survey responses rose from 80 to 120 after a reminder. Most new responses came from one department. The team suspects a reminder effect but ran no controlled test. Keep the caveat.,summarization,complex,mock-advanced,"Responses rose from 80 to 120 after a reminder, mostly in one department. No controlled test established causation."
+T047,"Produce an executive summary with the headings Problem, Action and Result. An old import routine duplicated rows. The team added a unique constraint and cleaned old entries. New imports passed a trial. Historical totals still need review.",summarization,complex,mock-advanced,Problem was duplicates. Action added uniqueness and cleaned data. Result was a successful trial with historical totals still awaiting review.
+T048,"Summarize both reports and flag the conflict. The coordinator reports 50 attendees, including staff. The registration desk recorded 44 students and didn't count staff. The poster claims 50 students. Explain what can safely be stated.",summarization,complex,mock-advanced,There were 44 recorded students and a reported total of 50 including staff. The claim of 50 students is unsupported.
+T049,Translate 'Good morning' into Spanish.,translation,simple,mock-fast,Buenos días.
+T050,Translate the French word 'merci' to English.,translation,simple,mock-fast,Thank you.
+T051,How do you say 'water' in Hindi?,translation,simple,mock-fast,पानी
+T052,Translate 'book' into German. Include its article.,translation,simple,mock-fast,das Buch
+T053,Translate into Spanish. My sister reads a book every evening.,translation,medium,mock-fast,Mi hermana lee un libro todas las noches.
+T054,Translate into English and keep the tense. Nous avions déjà terminé avant midi.,translation,medium,mock-advanced,We had already finished before noon.
+T055,Translate the sentence 'The train leaves at seven' into Hindi.,translation,medium,mock-fast,ट्रेन सात बजे रवाना होती है।
+T056,"Translate into French, using the formal form of you. Can you open the window?",translation,medium,mock-fast,Pouvez-vous ouvrir la fenêtre ?
+T057,Translate the idiom 'It is raining cats and dogs' into natural Spanish. Explain why translating each word would be misleading.,translation,complex,mock-advanced,"Llueve a cántaros. The idiom describes heavy rain, not falling animals."
+T058,"Translate into French twice, once for a close friend and once for a customer. Can you help me tomorrow? Explain the pronoun choice.",translation,complex,mock-advanced,Peux-tu m’aider demain ? Pouvez-vous m’aider demain ? Tu is familiar and vous is formal here.
+T059,"Translate this into English, showing two meanings of the Spanish sentence and explaining the ambiguity. Vi al hombre con el telescopio.",translation,complex,mock-advanced,"I saw the man using the telescope, or I saw the man who had the telescope. The phrase may describe the instrument or the man."
+T060,Translate the following notice into Hindi in a polite tone. Preserve the exact code AB-17 and time 09:30. Visitors should report to room AB-17 by 09:30 and bring an ID card.,translation,complex,mock-advanced,कृपया 09:30 तक कमरा AB-17 में पहुँचें और अपना पहचान पत्र साथ लाएँ।
+T061,Use logic to answer yes or no. All tulips are plants. Is a tulip a plant?,reasoning,simple,mock-fast,Yes.
+T062,Asha stands before Ben in a line. Who is closer to the front?,reasoning,simple,mock-fast,Asha.
+T063,"Which item is the odd one out by shape type, a cube, a circle or a square?",reasoning,simple,mock-fast,"Cube, since it is three dimensional."
+T064,"If today is Monday, what day comes immediately after tomorrow?",reasoning,simple,mock-fast,Wednesday.
+T065,Reason through the clues. The keys are in the red or blue drawer. The blue drawer is empty. The red drawer is locked. Which drawer has the keys and does the lock change the conclusion?,reasoning,medium,mock-advanced,"Red. A lock affects access, not the given location clues."
+T066,A is east of B. C is north of A. In which compass direction is C from B?,reasoning,medium,mock-fast,Northeast.
+T067,If it rains the field is wet. The field is wet. Can you conclude that it rained? Explain with one counterexample.,reasoning,medium,mock-advanced,No. A sprinkler could have made the field wet.
+T068,The green book goes after the red book and before the yellow book. Give their order.,reasoning,medium,mock-fast,"Red, green, yellow."
+T069,"Solve this logic puzzle. A, B and C each have one distinct pet among cat, dog and fish. A has neither dog nor fish. B cannot have the dog. Assign all pets and explain each deduction.",reasoning,complex,mock-advanced,A has cat by elimination. B has fish since dog is excluded. C has dog.
+T070,"Plan the shortest schedule for tasks P, Q, R and S. P takes two days. Q and R follow P and take three and four days. S takes one day after both. Workers can operate in parallel. Justify the finish time.",reasoning,complex,mock-advanced,"P then Q and R in parallel then S. The P,R,S path takes 7 days and cannot be shortened."
+T071,Determine which of three boxes holds a prize. Exactly one statement is true. The first says the prize is in box 1. The second says it is not in box 2. The third says it is not in box 1. Test the possibilities.,reasoning,complex,mock-advanced,"Box 2. The first and third are opposites, so the second must be false."
+T072,A lift starts at floor 0 and may move up 3 floors or down 2 floors per trip. It must stay between floors 0 and 6. Find the fewest trips to reach floor 4 and justify minimality.,reasoning,complex,mock-advanced,"Three trips via 0,3,6,4 or 0,3,1,4. One or two trips cannot reach 4."
