@@ -1,5 +1,9 @@
 
 import time
+import os
+import secrets
+from typing import Literal
+from fastapi.responses import JSONResponse
 
 from contextlib import asynccontextmanager
 
@@ -9,10 +13,12 @@ from pydantic import BaseModel, Field, field_validator
 from backend.providers.registry import (
     get_provider,
     list_models,
-    get_model_mode
+    get_model_mode,
+    live_routing_available
 )
 
-from backend.live_config import get_live_status
+from backend.live_config import get_live_status, GROQ_FAST_MODEL, GROQ_ADVANCED_MODEL
+from backend.pricing import rates
 
 from backend.routing.router import route_prompt
 
@@ -64,6 +70,16 @@ app = FastAPI(
 )
 
 
+@app.middleware("http")
+async def authorize(request, call_next):
+    key = os.getenv("MODELROUTE_API_KEY", "").strip()
+    if key and request.url.path != "/health":
+        supplied = request.headers.get("x-api-key", "")
+        if not secrets.compare_digest(key.encode(), supplied.encode()):
+            return JSONResponse({"detail": "API key required"}, status_code=401)
+    return await call_next(request)
+
+
 class PromptRequest(BaseModel):
 
     prompt: str = Field(
@@ -74,6 +90,8 @@ class PromptRequest(BaseModel):
     model: str = "mock-fast"
 
     use_cache: bool = False
+    policy: Literal["balanced", "fast", "advanced"] = "balanced"
+    allow_fallback: bool = True
 
     @field_validator("prompt")
     @classmethod
@@ -118,10 +136,30 @@ def live_status():
     return get_live_status()
 
 
-@app.post("/route")
-def analyze_route(request: PromptRequest):
+class RouteRequest(PromptRequest):
+    model: str = "auto"
 
-    return route_prompt(request.prompt)
+
+@app.post("/route")
+def analyze_route(request: RouteRequest):
+
+    return resolve_route(request)
+
+
+def resolve_route(request):
+    routing = route_prompt(request.prompt)
+    routing["policy"] = request.policy
+    if request.model != "auto":
+        if get_provider(request.model) is None:
+            raise HTTPException(404, "Model not found")
+        routing.update(selected_model=request.model, reason="Model selected manually.")
+    elif request.policy != "balanced":
+        live = live_routing_available()
+        fast = GROQ_FAST_MODEL if live else "mock-fast"
+        advanced = GROQ_ADVANCED_MODEL if live else "mock-advanced"
+        routing.update(selected_model=fast if request.policy == "fast" else advanced,
+                       reason=f"Preferred tier set to {request.policy}.")
+    return routing
 
 
 @app.post("/generate")
@@ -129,33 +167,9 @@ def generate(request: PromptRequest):
 
     start = time.perf_counter()
 
-    routing = route_prompt(request.prompt)
-
-    if request.model == "auto":
-
-        selected_model = routing["selected_model"]
-
-        routing_mode = "automatic"
-
-    else:
-
-        selected_model = request.model
-
-        routing_mode = "manual"
-
-        routing["selected_model"] = selected_model
-
-        routing["reason"] = "Model selected manually."
-
-    provider = get_provider(selected_model)
-
-    if provider is None:
-
-        raise HTTPException(
-            status_code=404,
-            detail="Model not found"
-        )
-
+    routing = resolve_route(request)
+    selected_model = routing["selected_model"]
+    routing_mode = "automatic" if request.model == "auto" else "manual"
     cached = None
 
     if request.use_cache:
@@ -211,7 +225,8 @@ def generate(request: PromptRequest):
 
             result, execution = generate_with_fallback(
                 request.prompt,
-                selected_model
+                selected_model,
+                allow_fallback=request.allow_fallback
             )
 
         except GenerationError as error:
@@ -234,11 +249,11 @@ def generate(request: PromptRequest):
 
         estimated_cost = result.estimated_cost
 
-        latency_ms = result.latency_ms
+        latency_ms = execution["total_latency_ms"]
 
         if request.use_cache:
 
-            if not execution["fallback_used"]:
+            if not execution["fallback_used"] and not result.truncated:
 
                 store_response(
                     request.prompt,
@@ -273,6 +288,7 @@ def generate(request: PromptRequest):
         "selected_model": model,
         "response": response_text,
         "mode": get_model_mode(model),
+        "pricing_configured": rates(model) is not None,
         "routing_mode": routing_mode,
         "routing": routing,
         "execution": execution,
@@ -281,6 +297,7 @@ def generate(request: PromptRequest):
         "output_tokens": output_tokens,
         "latency_ms": latency_ms,
         "estimated_cost": estimated_cost,
+        "truncated": False if cached else result.truncated,
         "status": "success"
     }
 
@@ -349,3 +366,9 @@ def analytics_cost():
 def analytics_cache():
 
     return get_cache_efficiency()
+
+
+@app.get("/budget")
+def budget():
+    from backend.budget import usage
+    return usage()

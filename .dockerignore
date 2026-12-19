@@ -1,0 +1,12 @@
+*
+!main.py
+!backend/
+!backend/**/*.py
+!frontend/
+!frontend/**/*.py
+!.streamlit/
+!.streamlit/config.toml
+!requirements-lock.txt
+**/__pycache__
+**/.env*
+**/secrets.toml

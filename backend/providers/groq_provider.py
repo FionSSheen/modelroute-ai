@@ -1,3 +1,4 @@
+from backend.pricing import estimate
 
 import time
 import httpx
@@ -62,6 +63,7 @@ class GroqProvider(BaseProvider):
 
             return ProviderResponse(
                 model=self.model_id,
+                truncated=data["choices"][0].get("finish_reason") == "length",
                 response=response_text,
                 input_tokens=usage["prompt_tokens"],
                 output_tokens=usage["completion_tokens"],
@@ -69,7 +71,7 @@ class GroqProvider(BaseProvider):
                     (time.perf_counter() - start) * 1000,
                     2
                 ),
-                estimated_cost=0.0
+                estimated_cost=estimate(self.model_id, usage["prompt_tokens"], usage["completion_tokens"])
             )
 
         except httpx.TimeoutException:

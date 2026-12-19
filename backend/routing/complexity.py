@@ -115,6 +115,16 @@ def detect_complexity(prompt, task_type):
     if text.count(".") >= 3:
         score += 1
 
+    # Count independent deliverables and fidelity constraints.
+    if re.search(r"\b(?:and|then)\s+(?:explain|discuss|suggest|recommend|assess|evaluate|analy[sz]e|justify|derive|state)\b", text):
+        score += 2
+    if re.search(r"\b(?:preserv\w*|trade[- ]offs?|conflicting|idiom\w*|constraints?|thread-safe|counterarguments?)\b", text):
+        score += 2
+    if task_type == "mathematics" and re.search(r"\b(?:median|derive|prove|determine|solve)\b", text):
+        score += 1
+    if task_type == "coding" and re.search(r"\b(?:design|architect|develop)\b", text):
+        score += 2
+
     # Final complexity level
 
     if score >= 4:

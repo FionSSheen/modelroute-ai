@@ -17,6 +17,7 @@ TASK_PATTERNS = {
     ],
 
     "reasoning": [
+        r"\b(?:conclusion|infer|implies|deduce|syllogism|ordering|sequence|riddle|contradiction)\b",
         r"\blogic\b",
         r"\blogical\b",
         r"\breason\w*\b",
@@ -36,6 +37,8 @@ TASK_PATTERNS = {
     ],
 
     "mathematics": [
+        r"\b(?:multiplied by|divided by|cube root|median|variance|algebra|arithmetic|geometry|integer|logarithm|matrix|ratio)\b",
+        r"\d.*\b(?:rates?|speed|distance|interest|volume|area|sum|product)\b",
         r"\bcalculate\b",
         r"\bequation\b",
         r"\bsolve\b",
@@ -56,6 +59,7 @@ TASK_PATTERNS = {
     ],
 
     "coding": [
+        r"\b(?:schema|indexes|regex|recursion|api endpoint|unit tests?|typescript|rust|thread-safe)\b",
         r"\bcode\b",
         r"\bcoding\b",
         r"\bpython\b",
