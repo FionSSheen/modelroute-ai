@@ -1,40 +1,100 @@
-
 import re
 
 
-TASK_KEYWORDS = {
+TASK_PATTERNS = {
     "translation": [
-        "translate", "translation"
+        r"\btranslat\w*\b",
+        r"\bhow do you say\b",
+        r"\bhow to say\b"
     ],
+
     "summarization": [
-        "summarize", "summary", "condense"
+        r"\bsummari[sz]\w*\b",
+        r"\bsummary\b",
+        r"\bcondense\b",
+        r"\bmain points\b",
+        r"\bkey takeaways\b"
     ],
-    "coding": [
-        "code", "coding", "python", "java",
-        "program", "debug", "algorithm",
-        "javascript", "sql"
-    ],
-    "mathematics": [
-        "calculate", "equation", "solve",
-        "integral", "mathematics"
-    ],
+
     "reasoning": [
-        "analyze", "compare", "evaluate",
-        "design", "justify", "reasoning"
+        r"\blogic\b",
+        r"\blogical\b",
+        r"\breason\w*\b",
+        r"\bpuzzle\b",
+        r"\bdeduction\b",
+        r"\bclues\b",
+        r"\bcounterexample\b",
+        r"\bodd one out\b",
+        r"\bcompass direction\b",
+        r"\bconclude\b",
+        r"\bshortest schedule\b",
+        r"\bfewest trips\b",
+        r"\bwho is closer\b",
+        r"\bexactly one statement\b",
+        r"\bgive their order\b",
+        r"\bafter tomorrow\b"
+    ],
+
+    "mathematics": [
+        r"\bcalculate\b",
+        r"\bequation\b",
+        r"\bsolve\b",
+        r"\bintegral\b",
+        r"\bmathematics\b",
+        r"\bsquare root\b",
+        r"\bpercent\w*\b",
+        r"\bprobability\b",
+        r"\baverage\b",
+        r"\bfraction\b",
+        r"\bperimeter\b",
+        r"\bderivative\b",
+        r"\binduction\b",
+        r"\bprime numbers?\b",
+        r"\b\d+\s*times\s*\d+\b",
+        r"\d+\s*[+\-*/]\s*\d+",
+        r"\d+[a-z]\s*[+=-]"
+    ],
+
+    "coding": [
+        r"\bcode\b",
+        r"\bcoding\b",
+        r"\bpython\b",
+        r"\bjava\b",
+        r"\bjavascript\b",
+        r"\bsql\b",
+        r"\bprogram\w*\b",
+        r"\bdebug\w*\b",
+        r"\balgorithm\b",
+        r"\bfunction\b",
+        r"\bimplement\b",
+        r"\bcallback\b",
+        r"\bhtml\b",
+        r"\bcss\b"
     ]
 }
 
 
 def classify_task(prompt):
 
-    words = set(re.findall(r"\b\w+\b", prompt.lower()))
+    text = prompt.lower().strip()
 
-    if prompt.lower().startswith("what is "):
+    if re.fullmatch(
+        r"what is (python|java|javascript|sql|html|css)[?.!]?",
+        text
+    ):
         return "general"
 
-    for task, keywords in TASK_KEYWORDS.items():
+    for task, patterns in TASK_PATTERNS.items():
 
-        if any(word in words for word in keywords):
-            return task
+        for pattern in patterns:
+
+            if re.search(pattern, text):
+                return task
+
+    if re.search(
+        r"\b(analyze|evaluate|justify|design)\b",
+        text
+    ):
+        return "reasoning"
 
     return "general"

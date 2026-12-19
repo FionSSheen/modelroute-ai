@@ -88,3 +88,71 @@ actual cost savings have not yet been validated.
 - Optimize automatic model selection
 - Improve semantic cache accuracy
 - Evaluate improvements using fresh held-out prompts
+
+## Day 14 - Intelligent Routing Optimization
+
+The routing engine was enhanced using regular-expression
+task classification, weighted complexity scoring and
+requirement-aware model selection.
+
+### Improvements
+
+- Expanded task classification patterns.
+- Improved mathematics and reasoning detection.
+- Weighted prompt complexity analysis.
+- Requirement-aware fast and advanced model selection.
+- Preserved mock and hosted provider compatibility.
+- Added 30 intelligent routing regression tests.
+- Created a balanced 54-prompt evaluation dataset.
+- Implemented reproducible baseline comparison.
+
+### Comparative Benchmark Results
+
+Both router versions were evaluated using the same
+54 fresh prompts in offline mock mode.
+
+| Metric | Day 13 | Day 14 |
+|---|---:|---:|
+| Task agreement | 64.81% | 75.93% |
+| Complexity agreement | 33.33% | 57.41% |
+| Model selection agreement | 53.70% | 77.78% |
+| Advanced model usage | 20.37% | 18.52% |
+| Mean routing latency | 0.0122 ms | 0.2698 ms |
+| Automated tests passed | 106 | 136 |
+
+### Development Dataset Results
+
+- Task classification agreement: 100%
+- Complexity agreement: 73.61%
+- Model selection agreement: 88.89%
+
+### Reproduce the Benchmark
+
+Run from the project root:
+
+```bash
+python -m benchmarks.day14.compare
+```
+
+The original router is preserved using the Git tag
+`day13-baseline`.
+
+### Run Automated Tests
+
+```bash
+python -m pytest -q
+```
+
+Current result: 136 passed.
+
+### Limitations
+
+- Evaluation labels represent manually assigned preferences.
+- Development-set results are higher than fresh-set results.
+- Mathematics and reasoning classification need improvement.
+- Advanced model selection remains too conservative.
+- The proposed accuracy targets were not fully achieved.
+- The evaluation dataset and routing rules share an author.
+- Routing latency excludes model generation and network time.
+- Real model quality and cost savings are not yet validated.
+- Live API validation remains pending.

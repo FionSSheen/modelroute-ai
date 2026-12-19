@@ -1,52 +1,136 @@
-
 import re
 
 
-ADVANCED_KEYWORDS = [
-    "optimize",
-    "architecture",
-    "distributed",
-    "advanced",
-    "detailed",
-    "multiple",
-    "complex",
-    "performance",
-    "implement"
+ADVANCED_PATTERNS = [
+    r"\boptimi[sz]\w*\b",
+    r"\barchitecture\b",
+    r"\bdistributed\b",
+    r"\bimplement\b",
+    r"\bderive\b",
+    r"\bprove\b",
+    r"\binduction\b",
+    r"\bambiguity\b",
+    r"\bminimality\b",
+    r"\bbottleneck\b",
+    r"\btime complexity\b",
+    r"\bedge cases?\b",
+    r"\bexecutive summary\b",
+    r"\bmisconception\b",
+    r"\bcaveat\b",
+    r"\bflag the conflict\b"
+]
+
+
+MEDIUM_PATTERNS = [
+    r"\bexplain\b",
+    r"\bdescribe\b",
+    r"\bcompare\b",
+    r"\bdebug\b",
+    r"\bprobability\b",
+    r"\baverage\b",
+    r"\bequation\b",
+    r"\bfunction\b",
+    r"\bexamples?\b",
+    r"\bshow the steps\b",
+    r"\bjustify\b",
+    r"\bwithout replacement\b",
+    r"\bformal form\b",
+    r"\bkeep the tense\b",
+    r"\bcounterexample\b",
+    r"\bcompass direction\b"
 ]
 
 
 def detect_complexity(prompt, task_type):
 
-    words = re.findall(r"\b\w+\b", prompt.lower())
+    text = prompt.lower().strip()
+
+    words = re.findall(r"\b\w+\b", text)
+
+    word_count = len(words)
 
     score = 0
 
-    if len(words) > 20:
+    # Prompt length
+
+    if word_count > 35:
+        score += 3
+
+    elif word_count > 20:
+        score += 2
+
+    elif word_count > 10:
         score += 1
 
-    if len(words) > 50:
-        score += 2
+    # Advanced requirements
 
-    if task_type in [
-        "coding", "mathematics", "reasoning"
-    ]:
-        score += 2
+    for pattern in ADVANCED_PATTERNS:
 
-    for keyword in ADVANCED_KEYWORDS:
-        if keyword in words:
+        if re.search(pattern, text):
+            score += 2
+
+    # Medium requirements
+
+    for pattern in MEDIUM_PATTERNS:
+
+        if re.search(pattern, text):
             score += 1
 
+    # Task-specific requirements
+
+    if task_type == "coding":
+
+        if re.search(
+            r"\b(write|create|debug)\b",
+            text
+        ):
+            score += 1
+
+        if re.search(
+            r"\bcode\b",
+            text
+        ):
+            score += 1
+
+    elif task_type == "mathematics":
+
+        if re.search(
+            r"\b(solve|probability|average)\b",
+            text
+        ):
+            score += 1
+
+    elif task_type == "reasoning":
+
+        if word_count > 15:
+            score += 1
+
+    elif task_type == "translation":
+
+        if word_count > 8:
+            score += 1
+
+    # Multiple instructions
+
+    if text.count(".") >= 3:
+        score += 1
+
+    # Final complexity level
+
     if score >= 4:
+
         complexity = "complex"
 
     elif score >= 2:
+
         complexity = "medium"
 
     else:
+
         complexity = "simple"
 
     return {
         "complexity": complexity,
         "score": score,
-        "word_count": len(words)
+        "word_count": word_count
     }

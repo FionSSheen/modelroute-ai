@@ -1,0 +1,55 @@
+id,prompt,task_type,complexity,target_model
+E001,Name the largest planet in our solar system.,general,simple,mock-fast
+E002,What does RAM stand for?,general,simple,mock-fast
+E003,Which organ pumps blood around the body?,general,simple,mock-fast
+E004,Explain why metal feels colder than wood at room temperature.,general,medium,mock-fast
+E005,Describe renewable energy and give two examples.,general,medium,mock-fast
+E006,Explain the difference between weather and climate.,general,medium,mock-fast
+E007,Explain how urban development affects groundwater recharge and suggest measures to reduce the impact.,general,complex,mock-advanced
+E008,Describe how deforestation influences rainfall and biodiversity and explain the connection between them.,general,complex,mock-advanced
+E009,Explain how vaccination protects communities and discuss why protection varies between populations.,general,complex,mock-advanced
+E010,Write a Python expression to convert a string into an integer.,coding,simple,mock-fast
+E011,Which Java keyword creates an object?,coding,simple,mock-fast
+E012,Return the first element of a JavaScript array named values.,coding,simple,mock-fast
+E013,Write a Python function to count vowels in a string.,coding,medium,mock-fast
+E014,Write SQL to retrieve employees earning more than 50000.,coding,medium,mock-fast
+E015,Debug a loop that skips elements when removing items from a list and explain the correction.,coding,medium,mock-advanced
+E016,Implement a thread-safe task queue and explain how race conditions are prevented.,coding,complex,mock-advanced
+E017,Design a database schema for an online library with borrowing constraints and indexes.,coding,complex,mock-advanced
+E018,Develop a graph traversal algorithm that detects cycles and state its time complexity.,coding,complex,mock-advanced
+E019,What is 14 multiplied by 6?,mathematics,simple,mock-fast
+E020,Find the cube root of 125.,mathematics,simple,mock-fast
+E021,Calculate 25 percent of 360.,mathematics,simple,mock-fast
+E022,Solve 5x - 4 = 21.,mathematics,medium,mock-fast
+E023,Find the median of 4 and 8 and 11 and 15 and 20.,mathematics,medium,mock-fast
+E024,A cyclist travels 48 km in 3 hours. Determine the speed.,mathematics,medium,mock-fast
+E025,Derive the formula for the sum of an arithmetic progression and explain its assumptions.,mathematics,complex,mock-advanced
+E026,Three workers complete a job at different rates. Their individual completion times are 4 and 6 and 12 days. Determine their combined completion time and show the calculation.,mathematics,complex,mock-advanced
+E027,Prove that the square of every odd integer is odd using algebra.,mathematics,complex,mock-advanced
+E028,Summarize this notice. The office closes early today.,summarization,simple,mock-fast
+E029,Condense this message. Tomorrow's meeting is cancelled.,summarization,simple,mock-fast
+E030,Give a short summary. The bus will arrive at noon.,summarization,simple,mock-fast
+E031,Summarize the update. The laboratory opens Monday. Students must register before Friday and bring identification.,summarization,medium,mock-fast
+E032,Extract the main points. The event moves indoors because of rain. Entry remains free and the schedule is unchanged.,summarization,medium,mock-fast
+E033,Give a brief summary of two conflicting reports. One reports falling sales while another reports rising revenue. Preserve the distinction.,summarization,medium,mock-advanced
+E034,Summarize the findings while preserving uncertainty. Attendance increased after a new policy. Other changes occurred simultaneously and no control group was used.,summarization,complex,mock-advanced
+E035,Produce an executive summary. Testing passed but deployment was delayed by a supplier. The manager approved a revised schedule. Separate achievements and risks.,summarization,complex,mock-advanced
+E036,Summarize these competing proposals and preserve their trade-offs. One reduces costs but increases waiting time. The other improves speed but requires additional funding.,summarization,complex,mock-advanced
+E037,Translate thank you into Italian.,translation,simple,mock-fast
+E038,How do you say school in German?,translation,simple,mock-fast
+E039,Translate the word morning into Hindi.,translation,simple,mock-fast
+E040,Translate into Spanish. We visit our grandparents every Sunday.,translation,medium,mock-fast
+E041,Translate into French using a polite tone. Please close the door.,translation,medium,mock-fast
+E042,Translate into English while preserving the tense. Elle avait fini son travail.,translation,medium,mock-advanced
+E043,Translate the idiom break the ice into French and explain why a literal version may be misleading.,translation,complex,mock-advanced
+E044,Translate the same request into formal and informal German and explain the differences in pronoun usage. Could you help me?,translation,complex,mock-advanced
+E045,Translate this notice into Hindi while preserving its legal meaning and exact deadline of 17:00 on Friday. Applications received after the deadline will not be considered.,translation,complex,mock-advanced
+E046,All roses are flowers. Is a rose a flower?,reasoning,simple,mock-fast
+E047,Ravi is taller than Arun. Who is shorter?,reasoning,simple,mock-fast
+E048,Which item does not belong with the others: apple banana carrot?,reasoning,simple,mock-fast
+E049,A person walks north and then turns right. Which direction are they facing?,reasoning,medium,mock-fast
+E050,Arrange these objects using the clues. The blue box is before the green box and the red box is after the green box.,reasoning,medium,mock-fast
+E051,Every approved application has a signature. An application has a signature. Does that prove approval? Explain your conclusion.,reasoning,medium,mock-advanced
+E052,Three students have different scores. Mira scored higher than Arun. Arun scored higher than Dev. Only one student passed. Determine who passed assuming the pass threshold is identical and explain the deduction.,reasoning,complex,mock-advanced
+E053,Plan a project schedule where testing follows development and documentation can run alongside development. Development takes five days and testing takes two days and documentation takes four days. Justify the earliest completion time.,reasoning,complex,mock-advanced
+E054,Three containers have incorrect labels for apples and oranges and mixed fruit. Determine how to identify every container by inspecting one fruit and explain each deduction.,reasoning,complex,mock-advanced
