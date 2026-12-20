@@ -1,0 +1,78 @@
+name: ModelRoute evaluation
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Offline or four Groq calls (each new run has a fresh budget)"
+        type: choice
+        options: [offline, live-four]
+        default: offline
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: modelroute-evaluation
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ENABLE_LIVE_MODELS: "false"
+      PYTHON_DOTENV_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements-lock.txt
+      - name: Verify offline
+        run: |
+          python -m pytest -q
+          python dashboard_check.py
+          python -m benchmarks.day14.compare >> "$GITHUB_STEP_SUMMARY"
+          python quota_check.py
+      - name: Run four live checks
+        if: inputs.mode == 'live-four' && github.run_attempt == '1'
+        env:
+          ENABLE_LIVE_MODELS: "true"
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MAX_TOKENS: "256"
+          MODELROUTE_DAILY_CALLS: "4"
+          MODELROUTE_DB_PATH: ${{ runner.temp }}/evaluation.db
+        run: |
+          python - <<'PY'
+          import os, json
+          from pathlib import Path
+          import quota_check as q
+          if not os.getenv("GROQ_API_KEY","").strip():
+              raise SystemExit("Missing GROQ_API_KEY in Actions secrets")
+          names = ["coding", "translation", "summary", "cache"]
+          cases = {case[0]: case for case in q.CASES}
+          q.CASES = [cases[name] for name in names]
+          folder = Path(os.environ["RUNNER_TEMP"]) / "probes"
+          rows = []
+          try:
+              q.run(4, folder)
+          finally:
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as report:
+                  print("\n## Live checks\n\n|Case|Model|Result|ms|Tokens|\n|---|---|---|---:|---:|",file=report)
+                  for name in names:
+                      path = folder / (name + ".json")
+                      if not path.exists():
+                          continue
+                      row = json.loads(path.read_text())
+                      if "match" not in row:
+                          print(f"|{name}|—|Incomplete|—|—|",file=report)
+                          continue
+                      ok = row["match"] and not row["truncated"] and (name != "cache" or row.get("repeat_verified"))
+                      rows.append(bool(ok))
+                      print(f"|{name}|{row['model']}|{'Pass' if ok else 'Review'}|{row['latency_ms']}|{row['tokens']}|",file=report)
+                  print(f"\n{sum(rows)}/4 passed. Cache includes a blocked-network replay. Math excluded.",file=report)
+          if sum(rows) != 4:
+              raise SystemExit("Review the summary. Do not automatically repeat live calls.")
+          PY
