@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ModelRoute AI · Routing playground</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f0;color:#162b26;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:0 5% 60px}header,.row,nav,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid #cdd7cf}strong{font-size:20px;letter-spacing:-1px}a{color:inherit;font-weight:600;text-underline-offset:4px}header a{font-size:14px;text-decoration:none}h1{font-size:clamp(38px,5vw,66px);line-height:1.05;margin:42px 0 14px;letter-spacing:-.055em}p{margin:8px 0 22px;color:#485d57}section{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}article,details{background:white;border:1px solid #d7dfd7;border-radius:22px;padding:clamp(18px,3vw,32px);min-width:0}small,label,.tag{font:600 12px/1.5 monospace;letter-spacing:.07em;text-transform:uppercase}textarea{width:100%;height:140px;border-radius:12px;padding:16px;font:17px/1.55 inherit;font-family:inherit;font-size:17px;line-height:1.5;background:#fafbf8;border:1px solid #ced8d0;resize:vertical;color:inherit;margin:16px 0}button{font:inherit;font-size:14px;border:1px solid #ced8d0;border-radius:22px;padding:8px 14px;background:white;color:inherit;cursor:pointer}button:hover,button[aria-pressed=true]{background:#dff4ba;border-color:#98b570}nav{justify-content:start;gap:6px;margin:10px 0 24px}#answer{background:#113d35;color:#fff;display:flex;flex-direction:column;justify-content:space-between}#answer p{color:#d1e2de;font-size:15px}h2{font-size:clamp(28px,3.5vw,44px);letter-spacing:-.05em;margin:12px 0 6px}#tier{color:#c8fa86}.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #ffffff40;padding-top:16px;gap:8px}.stats div{font-size:12px;color:#b5cdc6}.stats b{display:block;color:white;font-size:15px;text-transform:capitalize;overflow-wrap:anywhere}.foot{margin:28px 0;font-size:14px}details{border-radius:14px;padding:20px}summary{cursor:pointer;font-weight:650}table{width:100%;text-align:left;font-size:14px;border-collapse:collapse}td,th{padding:10px 2px;border-bottom:1px solid #dde4de}svg{vertical-align:middle}#status{font-size:13px;color:#49645d}button:focus-visible,textarea:focus-visible{outline:3px solid #4d947b} @media(max-width:760px){section{grid-template-columns:1fr}.stats{grid-template-columns:1.3fr 1fr .6fr}.stats b{font-size:13px}h1{margin-top:28px}header{padding:18px 0}table{font-size:12px}}
+</style>
+<main><header><strong><svg width="35" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M5 25V16Q5 6 15 6H26M5 25Q5 16 15 16H26" fill="none" stroke="#196451" stroke-width="4"/><g fill="#196451"><circle cx="5" cy="25" r="4"/><circle cx="26" cy="6" r="4"/><circle cx="26" cy="16" r="4"/></g></svg> ModelRoute AI</strong><a href="https://github.com/FionSSheen/modelroute-ai">View on GitHub ↗</a></header>
+<h1>Which model gets the prompt?</h1>
+<p>Explore how a rule-based gateway chooses between two AI models. This preview shows the decision without generating an answer.</p>
+<section><article><div class="row"><label for="prompt">Your prompt</label><button id="clear">Clear</button></div>
+<textarea id="prompt" maxlength="4000" spellcheck="false" placeholder="Type a question or select an example"></textarea>
+<small>Try an example</small><nav id="examples"></nav>
+<div id="status">Runs in your browser · No API calls</div></article>
+<article id="answer" aria-live="polite"><div class="row"><small id="tier"></small><svg width="92" height="54" viewBox="0 0 92 54" aria-hidden="true"><g fill="none" stroke-width="3"><path id="upper" d="M6 27H30C48 27 42 8 60 8H83m-6 -5 6 5-6 5"/><path id="lower" d="M6 27H30C48 27 42 46 60 46H83m-6 -5 6 5-6 5"/></g><circle cx="7" cy="27" r="5" fill="white"/></svg></div>
+<div><h2 id="model"></h2><p id="why"></p></div>
+<div class="stats"><div>Task<b id="task"></b></div><div>Complexity<b id="level"></b></div><div>Score<b id="score"></b></div></div></article></section>
+<div class="foot"><span><strong>47/54</strong> reference tiers matched on the holdout set</span><span><strong>148</strong> automated tests passed</span></div>
+<details><summary>How the router works and what we tested</summary>
+<p>The router checks task keywords, length and instructions. A score of four or more selects the advanced tier. Specific demands such as debugging can override a lower score. The score measures complexity, not confidence. The rules are designed for English prompts.</p>
+<p>The browser version reproduced the Python router’s tier choices on all 108 evaluation prompts. On the separate 54-prompt holdout set, the router agreed with the human-assigned tier 87.04% of the time. These labels measure routing preference.</p>
+<b>Five live checks from the private gateway</b>
+<table><thead><tr><th>Case</th><th>Model</th><th>Latency</th><th>Tokens</th></tr></thead><tbody>
+<tr><td>Math</td><td>20B</td><td>377.99 ms</td><td>142</td></tr>
+<tr><td>Coding</td><td>120B</td><td>319.76 ms</td><td>170</td></tr>
+<tr><td>Translation</td><td>20B</td><td>284.64 ms</td><td>132</td></tr>
+<tr><td>Summary</td><td>20B</td><td>245.93 ms</td><td>168</td></tr>
+<tr><td>Cache fill</td><td>20B</td><td>205.11 ms</td><td>117</td></tr></tbody></table>
+<p>Each short answer matched its reference. The cache replay required no second generation. Five examples are too few to estimate general accuracy, typical latency or cost savings. Math ran in Codespaces. The other four ran in <a href="https://github.com/FionSSheen/modelroute-ai/actions/runs/50663159402">GitHub Actions</a>.</p></details></main>
+<script>
+const rules={"tasks": {"translation": ["\\btranslat\\w*\\b", "\\bhow do you say\\b", "\\bhow to say\\b"], "summarization": ["\\bsummari[sz]\\w*\\b", "\\bsummary\\b", "\\bcondense\\b", "\\bmain points\\b", "\\bkey takeaways\\b"], "reasoning": ["\\b(?:conclusion|infer|implies|deduce|syllogism|ordering|sequence|riddle|contradiction)\\b", "\\blogic\\b", "\\blogical\\b", "\\breason\\w*\\b", "\\bpuzzle\\b", "\\bdeduction\\b", "\\bclues\\b", "\\bcounterexample\\b", "\\bodd one out\\b", "\\bcompass direction\\b", "\\bconclude\\b", "\\bshortest schedule\\b", "\\bfewest trips\\b", "\\bwho is closer\\b", "\\bexactly one statement\\b", "\\bgive their order\\b", "\\bafter tomorrow\\b"], "mathematics": ["\\b(?:multiplied by|divided by|cube root|median|variance|algebra|arithmetic|geometry|integer|logarithm|matrix|ratio)\\b", "\\d.*\\b(?:rates?|speed|distance|interest|volume|area|sum|product)\\b", "\\bcalculate\\b", "\\bequation\\b", "\\bsolve\\b", "\\bintegral\\b", "\\bmathematics\\b", "\\bsquare root\\b", "\\bpercent\\w*\\b", "\\bprobability\\b", "\\baverage\\b", "\\bfraction\\b", "\\bperimeter\\b", "\\bderivative\\b", "\\binduction\\b", "\\bprime numbers?\\b", "\\b\\d+\\s*times\\s*\\d+\\b", "\\d+\\s*[+\\-*/]\\s*\\d+", "\\d+[a-z]\\s*[+=-]"], "coding": ["\\b(?:schema|indexes|regex|recursion|api endpoint|unit tests?|typescript|rust|thread-safe)\\b", "\\bcode\\b", "\\bcoding\\b", "\\bpython\\b", "\\bjava\\b", "\\bjavascript\\b", "\\bsql\\b", "\\bprogram\\w*\\b", "\\bdebug\\w*\\b", "\\balgorithm\\b", "\\bfunction\\b", "\\bimplement\\b", "\\bcallback\\b", "\\bhtml\\b", "\\bcss\\b"]}, "high": ["\\boptimi[sz]\\w*\\b", "\\barchitecture\\b", "\\bdistributed\\b", "\\bimplement\\b", "\\bderive\\b", "\\bprove\\b", "\\binduction\\b", "\\bambiguity\\b", "\\bminimality\\b", "\\bbottleneck\\b", "\\btime complexity\\b", "\\bedge cases?\\b", "\\bexecutive summary\\b", "\\bmisconception\\b", "\\bcaveat\\b", "\\bflag the conflict\\b"], "mid": ["\\bexplain\\b", "\\bdescribe\\b", "\\bcompare\\b", "\\bdebug\\b", "\\bprobability\\b", "\\baverage\\b", "\\bequation\\b", "\\bfunction\\b", "\\bexamples?\\b", "\\bshow the steps\\b", "\\bjustify\\b", "\\bwithout replacement\\b", "\\bformal form\\b", "\\bkeep the tense\\b", "\\bcounterexample\\b", "\\bcompass direction\\b"], "special": ["\\b(?:preserv\\w*|conflicting|trade[- ]offs?|idioms?|thread-safe|multi-step)\\b", "\\bdebug\\b", "\\bprove\\b", "\\bderive\\b", "\\boptimi[sz]\\w*\\b", "\\barchitecture\\b", "\\bdistributed\\b", "\\bprobability\\b", "\\bcounterexample\\b", "\\bambiguity\\b", "\\bjustify\\b", "\\bcompare\\b", "\\bdisagreement\\b", "\\bkeep the tense\\b", "\\bshow the steps\\b", "\\btime complexity\\b", "\\bwrite python code\\b"]};
+const $=id=>document.getElementById(id), samples={"Quick fact":"What is the capital of India?","Code":"Debug this Python function and explain the error.","Math":"Calculate 18 percent of 250.","Design":"Design a distributed AI architecture and explain how to optimize performance.","Translate":"Translate water into Spanish."};
+function route(input){
+const s=input.trim().toLowerCase(),hit=p=>new RegExp(p).test(s);
+let task=/^what is (python|java|javascript|sql|html|css)[?.!]?$/.test(s)?"general":Object.keys(rules.tasks).find(t=>rules.tasks[t].some(hit))||(/\b(analyze|evaluate|justify|design)\b/.test(s)?"reasoning":"general");
+let n=(s.match(/[\p{L}\p{N}_]+/gu)||[]).length,score=n>35?3:n>20?2:n>10?1:0;
+score+=2*rules.high.filter(hit).length+rules.mid.filter(hit).length;
+if(task==="coding")score+=Number(/\b(write|create|debug)\b/.test(s))+Number(/\bcode\b/.test(s))+2*Number(/\b(design|architect|develop)\b/.test(s));
+if(task==="mathematics")score+=Number(/\b(solve|probability|average)\b/.test(s))+Number(/\b(median|derive|prove|determine|solve)\b/.test(s));
+if((task==="reasoning"&&n>15)||(task==="translation"&&n>8))score++;
+if(s.split(".").length>=4)score++;
+if(/\b(?:and|then)\s+(?:explain|discuss|suggest|recommend|assess|evaluate|analy[sz]e|justify|derive|state)\b/.test(s))score+=2;
+if(/\b(?:preserv\w*|trade[- ]offs?|conflicting|idiom\w*|constraints?|thread-safe|counterarguments?)\b/.test(s))score+=2;
+let trigger=rules.special.find(hit),advanced=score>=4||!!trigger;
+return {task,score,advanced,level:score>=4?"complex":score>=2?"medium":"simple",reason:score>=4?"The complexity score reaches the advanced threshold of 4.":trigger?"The phrase “"+s.match(new RegExp(trigger))[0].slice(0,36)+"” triggers the advanced tier even below 4 points.":"The score is below 4 with no advanced requirement. The router favors the faster model."}
+}
+function render(){
+let s=$("prompt").value,r=route(s),empty=!s.trim();
+for(let b of $("examples").children)b.setAttribute("aria-pressed",String(samples[b.textContent]===s));
+for(let k of ["task","score","level"])$(k).textContent=empty?"—":r[k];
+$("tier").textContent=empty?"Awaiting input":r.advanced?"Advanced tier":"Fast tier";
+$("model").textContent=empty?"Ready to route":"GPT-OSS "+(r.advanced?"120B":"20B");
+$("why").textContent=empty?"Enter a prompt to see its route.":r.reason;
+for(let id of ["upper","lower"])$(id).setAttribute("stroke",!empty&&r.advanced===(id==="lower")?"#c8fa86":"#588079")
+}
+for(let [name,text] of Object.entries(samples)){let b=document.createElement("button");b.textContent=name;b.onclick=()=>{$("prompt").value=text;render()};$("examples").append(b)}
+$("prompt").oninput=render;$("clear").onclick=()=>{$("prompt").value="";render();$("prompt").focus()};$("examples").children[1].click()
+</script></html>
