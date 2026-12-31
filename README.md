@@ -1,5 +1,7 @@
 # ModelRoute AI
 
+**[Open Studio Demo](https://fionssheen.github.io/modelroute-ai/studio/)** — Try browser-based model routing and sample answers without installing anything. No live AI calls.
+
 A Python gateway that chooses between two model tiers, explains its choice and records the outcome. Run the complete demo without a provider account. Offline providers echo prompts with simulated delays. Hosted generation requires separate setup.
 
 ## Run in GitHub Codespaces
